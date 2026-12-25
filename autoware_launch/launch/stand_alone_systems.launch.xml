@@ -3,6 +3,11 @@
   <arg name="map_path" default="$(var map_path)" description="point cloud and lanelet2 map directory path"/>
   <arg name="vehicle_id" default="$(env VEHICLE_ID default)"/>
   <arg name="lanelet2_map_file" default="lanelet2.osm" description="lanelet2 map file name"/>
+
+  <let name="is_lmt" value="$(eval '\'$(env OPERATOR_PROFILE default)\' == \'nav2_factory\'')" />
+  <let name="param_file" value="$(find-pkg-share lomby_robot_monitoring)/config/lmt_monitoring.yaml" if="$(var is_lmt)" />
+  <let name="param_file" value="$(find-pkg-share lomby_robot_monitoring)/config/monitoring.yaml" unless="$(var is_lmt)" />
+
   <group>
     <include file="$(find-pkg-share lomby_api)/launch/base_apis.launch.py"/>
     <include file="$(find-pkg-share lomby_sound_manager)/launch/sound.launch.py"/>
@@ -15,7 +20,7 @@
     <node pkg="lomby_notification_manager" name="lomby_notification_manager" exec="lomby_notification_manager" />
     <node pkg="lomby_calculation_tools" name="remaining_driving_time" exec="remaining_driving_time" />
     <node pkg="lomby_robot_monitoring" name="robot_health_monitor" exec="robot_health_monitor">
-      <param from="$(find-pkg-share lomby_robot_monitoring)/config/monitoring.yaml" />
+      <param from="$(var param_file)" />
     </node>
     <include file="$(find-pkg-share lomby_safety_monitor)/launch/safety_monitor.launch.py"/>
   </group>
